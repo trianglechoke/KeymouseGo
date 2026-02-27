@@ -45,6 +45,7 @@ class RunScriptClass(QThread, RunScriptMeta):
         logger.debug('Thread created at thread' + str(threading.currentThread()))
         self.eventPause = False
         self.state = State.RUNNING
+        self.screenshot_folder = None
         self.script_path = frame.get_script_path()
         self.runtimes = frame.stimes.value()
 
@@ -124,6 +125,7 @@ class RunScriptClass(QThread, RunScriptMeta):
                 logger.debug('===========%d==============' % j)
                 if self.state == State.IDLE:
                     break
+                self.screenshot_folder = None
                 self.tnumrdSignal.emit(f'{running_text}... Looptimes [{j + 1}/{self.runtimes}]')
                 nointerrupt = nointerrupt and self.run_script_from_objects(head_object)
                 j += 1

@@ -146,6 +146,7 @@ class UIFunc(QMainWindow, Ui_UIView, QtStyleTools):
 
         # For better thread control
         self.runthread = None
+        self.current_screenshot_folder = None
 
         self.btrun.clicked.connect(self.OnBtrunButton)
         self.btrecord.clicked.connect(self.OnBtrecordButton)
@@ -189,7 +190,7 @@ class UIFunc(QMainWindow, Ui_UIView, QtStyleTools):
             start_name = self.hotkey_start.text()
             stop_name = self.hotkey_stop.text()
             record_name = self.hotkey_record.text()
-            screenshot_name = self.hotkey_screenshot.text()
+            screenshot_name = self.hotkey_screenshot.text().lower()
 
             if key_name == start_name:
                 if self.state == State.IDLE:
@@ -256,8 +257,8 @@ class UIFunc(QMainWindow, Ui_UIView, QtStyleTools):
                         self.keys_pool.remove(key_name)
                         check_hotkeys(key_name)
                 # 不录制热键
-                for btn in [self.hotkey_start, self.hotkey_record, self.hotkey_stop]:
-                    if key_name == btn.text():
+                for btn in [self.hotkey_start, self.hotkey_record, self.hotkey_stop, self.hotkey_screenshot]:
+                    if key_name == btn.text().lower():
                         return
             # 录制事件
             if self.state == State.RECORDING:
@@ -425,6 +426,7 @@ class UIFunc(QMainWindow, Ui_UIView, QtStyleTools):
             self.tnumrd.setText('finished')
             self.record = []
             self.actioncount = 0
+            self.current_screenshot_folder = None
             self.choice_script.setCurrentIndex(0)
             self.btpauserecord.setText(QCoreApplication.translate("UIView", 'Pause Record', None))
             self.update_state(State.IDLE)
@@ -441,20 +443,20 @@ class UIFunc(QMainWindow, Ui_UIView, QtStyleTools):
 
     def take_screenshot(self):
         import datetime
-        timestamp = datetime.datetime.now().strftime('%Y%m%d_%H%M%S')
-        # 使用当前工作目录而不是可执行文件目录
-        screenshot_folder = os.path.join(os.getcwd(), 'screenshots', f'screenshot_{timestamp}')
-        os.makedirs(screenshot_folder, exist_ok=True)
-        screenshot_path = os.path.join(screenshot_folder, f'screenshot_{timestamp}.png')
         from PIL import ImageGrab
-        screenshot = ImageGrab.grab()
-        screenshot.save(screenshot_path)
+        if self.current_screenshot_folder is None:
+            timestamp = datetime.datetime.now().strftime('%Y%m%d_%H%M%S')
+            self.current_screenshot_folder = os.path.join(os.getcwd(), 'screenshots', f'run_{timestamp}')
+            os.makedirs(self.current_screenshot_folder, exist_ok=True)
+        filename = datetime.datetime.now().strftime('%Y%m%d_%H%M%S_%f') + '.png'
+        screenshot_path = os.path.join(self.current_screenshot_folder, filename)
+        ImageGrab.grab().save(screenshot_path)
         logger.info(f'Screenshot saved: {screenshot_path}')
         self.record.append({
             'type': 'event',
             'event_type': 'ES',
             'action_type': 'screenshot',
-            'action': [screenshot_folder, timestamp],
+            'action': ['screenshot'],
             'delay': 0
         })
 

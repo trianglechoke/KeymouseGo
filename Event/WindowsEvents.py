@@ -130,20 +130,20 @@ class WindowsEvent(Event):
         elif self.event_type == 'ES':
             if self.action_type == 'screenshot':
                 import datetime
-                screenshot_data = self.action
-                if len(screenshot_data) >= 2:
-                    screenshot_folder, timestamp = screenshot_data[0], screenshot_data[1]
+                if thd is not None and hasattr(thd, 'screenshot_folder'):
+                    if thd.screenshot_folder is None:
+                        timestamp = datetime.datetime.now().strftime('%Y%m%d_%H%M%S')
+                        thd.screenshot_folder = os.path.join(os.getcwd(), 'screenshots', f'run_{timestamp}')
+                        os.makedirs(thd.screenshot_folder, exist_ok=True)
+                    screenshot_folder = thd.screenshot_folder
                 else:
                     timestamp = datetime.datetime.now().strftime('%Y%m%d_%H%M%S')
-                    screenshot_folder = os.path.join(os.getcwd(), 'screenshots', f'screenshot_{timestamp}')
+                    screenshot_folder = os.path.join(os.getcwd(), 'screenshots', f'run_{timestamp}')
                     os.makedirs(screenshot_folder, exist_ok=True)
-                screenshot_path = os.path.join(screenshot_folder, f'screenshot_{timestamp}.png')
-                bbox = None
-                if len(screenshot_data) == 5:
-                    bbox = screenshot_data[4]
+                filename = datetime.datetime.now().strftime('%Y%m%d_%H%M%S_%f') + '.png'
+                screenshot_path = os.path.join(screenshot_folder, filename)
                 try:
-                    screenshot = ImageGrab.grab(bbox=bbox)
-                    screenshot.save(screenshot_path)
+                    ImageGrab.grab().save(screenshot_path)
                     logger.info(f'Screenshot saved to: {screenshot_path}')
                 except Exception as e:
                     logger.error(f'Failed to take screenshot: {e}')
