@@ -442,7 +442,8 @@ class UIFunc(QMainWindow, Ui_UIView, QtStyleTools):
     def take_screenshot(self):
         import datetime
         timestamp = datetime.datetime.now().strftime('%Y%m%d_%H%M%S')
-        screenshot_folder = to_abs_path('screenshots', f'screenshot_{timestamp}')
+        # 使用当前工作目录而不是可执行文件目录
+        screenshot_folder = os.path.join(os.getcwd(), 'screenshots', f'screenshot_{timestamp}')
         os.makedirs(screenshot_folder, exist_ok=True)
         screenshot_path = os.path.join(screenshot_folder, f'screenshot_{timestamp}.png')
         from PIL import ImageGrab

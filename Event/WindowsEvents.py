@@ -135,7 +135,7 @@ class WindowsEvent(Event):
                     screenshot_folder, timestamp = screenshot_data[0], screenshot_data[1]
                 else:
                     timestamp = datetime.datetime.now().strftime('%Y%m%d_%H%M%S')
-                    screenshot_folder = to_abs_path('screenshots', f'screenshot_{timestamp}')
+                    screenshot_folder = os.path.join(os.getcwd(), 'screenshots', f'screenshot_{timestamp}')
                     os.makedirs(screenshot_folder, exist_ok=True)
                 screenshot_path = os.path.join(screenshot_folder, f'screenshot_{timestamp}.png')
                 bbox = None
