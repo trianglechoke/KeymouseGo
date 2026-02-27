@@ -83,6 +83,16 @@ class Ui_UIView(object):
 
         self.gridLayout_3.addWidget(self.hotkey_stop, 2, 1, 1, 1)
 
+        self.label_screenshot = QLabel(self.groupBox)
+        self.label_screenshot.setObjectName(u"label_screenshot")
+
+        self.gridLayout_3.addWidget(self.label_screenshot, 3, 0, 1, 1)
+
+        self.hotkey_screenshot = QPushButton(self.groupBox)
+        self.hotkey_screenshot.setObjectName(u"hotkey_screenshot")
+
+        self.gridLayout_3.addWidget(self.hotkey_screenshot, 3, 1, 1, 1)
+
         self.horizontalLayoutWidget = QWidget(self.centralwidget)
         self.horizontalLayoutWidget.setObjectName(u"horizontalLayoutWidget")
         self.horizontalLayoutWidget.setGeometry(QRect(10, 170, 361, 41))
@@ -256,9 +266,11 @@ class Ui_UIView(object):
         self.label_stop.setText(QCoreApplication.translate("UIView", u"Terminate", None))
         self.label_start_key.setText(QCoreApplication.translate("UIView", u"Launch/Pause", None))
         self.label_record.setText(QCoreApplication.translate("UIView", u"Record/Pause", None))
+        self.label_screenshot.setText(QCoreApplication.translate("UIView", u"Screenshot", None))
         self.hotkey_start.setText("")
         self.hotkey_record.setText("")
         self.hotkey_stop.setText("")
+        self.hotkey_screenshot.setText("")
         self.btrecord.setText(QCoreApplication.translate("UIView", u"Record", None))
         self.btrun.setText(QCoreApplication.translate("UIView", u"Launch", None))
         self.btpauserecord.setText(QCoreApplication.translate("UIView", u"Pause Record", None))

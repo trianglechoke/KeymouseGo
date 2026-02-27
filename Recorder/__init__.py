@@ -2,14 +2,23 @@ from platform import system
 from PySide6.QtCore import Slot
 import Recorder.globals
 
-if system() == 'Windows':
-    import Recorder.WindowsRecorder as _Recorder
-    _Recorder.globalv.key_combination_trigger = ['lwin', 'lshift', 'rshift', 'lcontrol', 'rcontrol', 'lmenu', 'rmenu']
-elif system() in ['Linux', 'Darwin']:
+# Try to use platform-specific recorder, fallback to UniversalRecorder
+try:
+    if system() == 'Windows':
+        import Recorder.WindowsRecorder as _Recorder
+        _Recorder.globalv.key_combination_trigger = ['lwin', 'lshift', 'rshift', 'lcontrol', 'rcontrol', 'lmenu', 'rmenu']
+    elif system() in ['Linux', 'Darwin']:
+        import Recorder.UniversalRecorder as _Recorder
+        _Recorder.globalv.key_combination_trigger = ['win', 'shiftright', 'shift', 'ctrlright', 'ctrl', 'altright', 'alt']
+    else:
+        raise OSError("Unsupported platform '{}'".format(system()))
+except ImportError:
+    # Fallback to UniversalRecorder if platform-specific recorder fails (e.g., pyWinhook not available)
     import Recorder.UniversalRecorder as _Recorder
-    _Recorder.globalv.key_combination_trigger = ['win', 'shiftright', 'shift', 'ctrlright', 'ctrl', 'altright', 'alt']
-else:
-    raise OSError("Unsupported platform '{}'".format(system()))
+    if system() == 'Windows':
+        _Recorder.globalv.key_combination_trigger = ['lwin', 'lshift', 'rshift', 'lcontrol', 'rcontrol', 'lmenu', 'rmenu']
+    else:
+        _Recorder.globalv.key_combination_trigger = ['win', 'shiftright', 'shift', 'ctrlright', 'ctrl', 'altright', 'alt']
 
 setuphook = _Recorder.setuphook
 

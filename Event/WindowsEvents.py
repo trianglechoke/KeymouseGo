@@ -1,6 +1,8 @@
 import re
 import pyperclip
 import win32api
+from PIL import ImageGrab
+import os
 
 from Event.Event import Event
 from loguru import logger
@@ -119,3 +121,17 @@ class WindowsEvent(Event):
                 win32api.keybd_event(162, 0, win32con.KEYEVENTF_KEYUP, 0)
             else:
                 logger.warning('Unknown extra event:%s' % self.action_type)
+
+        elif self.event_type == 'ES':
+            if self.action_type == 'screenshot':
+                screenshot_path = self.action
+                bbox = None
+                if len(screenshot_path) == 5:
+                    bbox = screenshot_path[4]
+                try:
+                    screenshot = ImageGrab.grab(bbox=bbox)
+                    logger.info(f'Screenshot saved to: {screenshot_path}')
+                except Exception as e:
+                    logger.error(f'Failed to take screenshot: {e}')
+            else:
+                logger.warning('Unknown screenshot event:%s' % self.action_type)

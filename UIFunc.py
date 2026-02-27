@@ -126,6 +126,7 @@ class UIFunc(QMainWindow, Ui_UIView, QtStyleTools):
         self.hotkey_stop.setText(self.config.value("Config/StopHotKey"))
         self.hotkey_start.setText(self.config.value("Config/StartHotKey"))
         self.hotkey_record.setText(self.config.value("Config/RecordHotKey"))
+        self.hotkey_screenshot.setText(self.config.value("Config/ScreenshotHotKey", "F10"))
 
 
         self.onchangetheme()
@@ -163,6 +164,7 @@ class UIFunc(QMainWindow, Ui_UIView, QtStyleTools):
         self.hotkey_stop.clicked.connect(lambda: self.OnHotkeyButton(self.hotkey_stop))
         self.hotkey_start.clicked.connect(lambda: self.OnHotkeyButton(self.hotkey_start))
         self.hotkey_record.clicked.connect(lambda: self.OnHotkeyButton(self.hotkey_record))
+        self.hotkey_screenshot.clicked.connect(lambda: self.OnHotkeyButton(self.hotkey_screenshot))
 
         # 热键引发状态转移
         def check_hotkeys(key_name):
@@ -187,6 +189,7 @@ class UIFunc(QMainWindow, Ui_UIView, QtStyleTools):
             start_name = self.hotkey_start.text()
             stop_name = self.hotkey_stop.text()
             record_name = self.hotkey_record.text()
+            screenshot_name = self.hotkey_screenshot.text()
 
             if key_name == start_name:
                 if self.state == State.IDLE:
@@ -223,7 +226,10 @@ class UIFunc(QMainWindow, Ui_UIView, QtStyleTools):
                 elif self.state == State.IDLE:
                     self.recordMethod()
                     logger.debug('{0} host start record'.format(key_name))
-            return key_name in [start_name, stop_name, record_name]
+            elif key_name == screenshot_name and self.state == State.RECORDING:
+                self.take_screenshot()
+                logger.debug('{0} host screenshot'.format(key_name))
+            return key_name in [start_name, stop_name, record_name, screenshot_name]
 
         @Slot(ScriptEvent)
         def on_record_event(event: ScriptEvent):
@@ -288,6 +294,7 @@ class UIFunc(QMainWindow, Ui_UIView, QtStyleTools):
         self.config.setValue("Config/StartHotKey", self.hotkey_start.text())
         self.config.setValue("Config/StopHotKey", self.hotkey_stop.text())
         self.config.setValue("Config/RecordHotKey", self.hotkey_record.text())
+        self.config.setValue("Config/ScreenshotHotKey", self.hotkey_screenshot.text())
 
     def onchangelang(self):
         global scripts_map
@@ -432,6 +439,24 @@ class UIFunc(QMainWindow, Ui_UIView, QtStyleTools):
             self.record = []
             self.update_state(State.RECORDING)
 
+    def take_screenshot(self):
+        import datetime
+        screenshot_dir = to_abs_path('screenshots')
+        os.makedirs(screenshot_dir, exist_ok=True)
+        timestamp = datetime.datetime.now().strftime('%Y%m%d_%H%M%S')
+        screenshot_path = os.path.join(screenshot_dir, f'screenshot_{timestamp}.png')
+        from PIL import ImageGrab
+        screenshot = ImageGrab.grab()
+        screenshot.save(screenshot_path)
+        logger.info(f'Screenshot saved: {screenshot_path}')
+        self.record.append({
+            'type': 'event',
+            'event_type': 'ES',
+            'action_type': 'screenshot',
+            'action': [screenshot_path],
+            'delay': 0
+        })
+
     def OnBtrecordButton(self):
         if self.state == State.RECORDING or self.state == State.PAUSE_RECORDING:
             self.record = self.record[:-2]
@@ -454,6 +479,7 @@ class UIFunc(QMainWindow, Ui_UIView, QtStyleTools):
             self.hotkey_start.setEnabled(True)
             self.hotkey_stop.setEnabled(True)
             self.hotkey_record.setEnabled(True)
+            self.hotkey_screenshot.setEnabled(False)
             self.btrun.setEnabled(True)
             self.btrecord.setEnabled(True)
             self.btpauserecord.setEnabled(False)
@@ -461,6 +487,7 @@ class UIFunc(QMainWindow, Ui_UIView, QtStyleTools):
             self.hotkey_start.setEnabled(False)
             self.hotkey_stop.setEnabled(False)
             self.hotkey_record.setEnabled(False)
+            self.hotkey_screenshot.setEnabled(False)
             self.btrun.setEnabled(False)
             self.btrecord.setEnabled(False)
             self.btpauserecord.setEnabled(False)
@@ -468,6 +495,7 @@ class UIFunc(QMainWindow, Ui_UIView, QtStyleTools):
             self.hotkey_start.setEnabled(False)
             self.hotkey_stop.setEnabled(False)
             self.hotkey_record.setEnabled(False)
+            self.hotkey_screenshot.setEnabled(True)
             self.btrun.setEnabled(False)
             self.btrecord.setEnabled(True)
             self.btpauserecord.setEnabled(True)
