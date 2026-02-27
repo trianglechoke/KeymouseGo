@@ -126,7 +126,7 @@ class UIFunc(QMainWindow, Ui_UIView, QtStyleTools):
         self.hotkey_stop.setText(self.config.value("Config/StopHotKey"))
         self.hotkey_start.setText(self.config.value("Config/StartHotKey"))
         self.hotkey_record.setText(self.config.value("Config/RecordHotKey"))
-        self.hotkey_screenshot.setText(self.config.value("Config/ScreenshotHotKey", "F10"))
+        self.hotkey_screenshot.setText(self.config.value("Config/ScreenshotHotKey", "F12"))
 
 
         self.onchangetheme()
