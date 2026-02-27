@@ -441,10 +441,10 @@ class UIFunc(QMainWindow, Ui_UIView, QtStyleTools):
 
     def take_screenshot(self):
         import datetime
-        screenshot_dir = to_abs_path('screenshots')
-        os.makedirs(screenshot_dir, exist_ok=True)
         timestamp = datetime.datetime.now().strftime('%Y%m%d_%H%M%S')
-        screenshot_path = os.path.join(screenshot_dir, f'screenshot_{timestamp}.png')
+        screenshot_folder = to_abs_path('screenshots', f'screenshot_{timestamp}')
+        os.makedirs(screenshot_folder, exist_ok=True)
+        screenshot_path = os.path.join(screenshot_folder, f'screenshot_{timestamp}.png')
         from PIL import ImageGrab
         screenshot = ImageGrab.grab()
         screenshot.save(screenshot_path)
@@ -453,7 +453,7 @@ class UIFunc(QMainWindow, Ui_UIView, QtStyleTools):
             'type': 'event',
             'event_type': 'ES',
             'action_type': 'screenshot',
-            'action': [screenshot_path],
+            'action': [screenshot_folder, timestamp],
             'delay': 0
         })
 

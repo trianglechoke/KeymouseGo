@@ -3,12 +3,17 @@ import pyperclip
 import win32api
 from PIL import ImageGrab
 import os
+import sys
 
 from Event.Event import Event
 from loguru import logger
 
 import ctypes
 import win32con
+
+def to_abs_path(*args):
+    return os.path.join(os.path.dirname(os.path.realpath(sys.argv[0])), *args)
+
 user32 = ctypes.windll.user32
 user32.SetProcessDPIAware()
 numofmonitors = user32.GetSystemMetrics(win32con.SM_CMONITORS)
@@ -124,12 +129,21 @@ class WindowsEvent(Event):
 
         elif self.event_type == 'ES':
             if self.action_type == 'screenshot':
-                screenshot_path = self.action
+                import datetime
+                screenshot_data = self.action
+                if len(screenshot_data) >= 2:
+                    screenshot_folder, timestamp = screenshot_data[0], screenshot_data[1]
+                else:
+                    timestamp = datetime.datetime.now().strftime('%Y%m%d_%H%M%S')
+                    screenshot_folder = to_abs_path('screenshots', f'screenshot_{timestamp}')
+                    os.makedirs(screenshot_folder, exist_ok=True)
+                screenshot_path = os.path.join(screenshot_folder, f'screenshot_{timestamp}.png')
                 bbox = None
-                if len(screenshot_path) == 5:
-                    bbox = screenshot_path[4]
+                if len(screenshot_data) == 5:
+                    bbox = screenshot_data[4]
                 try:
                     screenshot = ImageGrab.grab(bbox=bbox)
+                    screenshot.save(screenshot_path)
                     logger.info(f'Screenshot saved to: {screenshot_path}')
                 except Exception as e:
                     logger.error(f'Failed to take screenshot: {e}')
