@@ -227,9 +227,6 @@ class UIFunc(QMainWindow, Ui_UIView, QtStyleTools):
                 elif self.state == State.IDLE:
                     self.recordMethod()
                     logger.debug('{0} host start record'.format(key_name))
-            elif key_name == screenshot_name and self.state == State.RECORDING:
-                self.take_screenshot()
-                logger.debug('{0} host screenshot'.format(key_name))
             return key_name in [start_name, stop_name, record_name, screenshot_name]
 
         @Slot(ScriptEvent)
@@ -252,6 +249,9 @@ class UIFunc(QMainWindow, Ui_UIView, QtStyleTools):
                     # start_name = 'f6'  # as default
                     # stop_name = 'f9'  # as default
                     check_hotkeys(key_name)
+                    if key_name == self.hotkey_screenshot.text().lower() and self.state == State.RECORDING:
+                        self.take_screenshot(event.delay)
+                        logger.debug('{0} host screenshot'.format(key_name))
                 elif event.action_type == 'key up':
                     if key_name in Recorder.globals.key_combination_trigger and key_name in self.keys_pool:
                         self.keys_pool.remove(key_name)
@@ -441,12 +441,12 @@ class UIFunc(QMainWindow, Ui_UIView, QtStyleTools):
             self.record = []
             self.update_state(State.RECORDING)
 
-    def take_screenshot(self):
+    def take_screenshot(self, delay=0):
         import datetime
         from PIL import ImageGrab
         if self.current_screenshot_folder is None:
             timestamp = datetime.datetime.now().strftime('%Y%m%d_%H%M%S')
-            self.current_screenshot_folder = os.path.join(os.getcwd(), 'screenshots', f'run_{timestamp}')
+            self.current_screenshot_folder = os.path.join(os.getcwd(), 'recording_screenshots', f'run_{timestamp}')
             os.makedirs(self.current_screenshot_folder, exist_ok=True)
         filename = datetime.datetime.now().strftime('%Y%m%d_%H%M%S_%f') + '.png'
         screenshot_path = os.path.join(self.current_screenshot_folder, filename)
@@ -457,7 +457,7 @@ class UIFunc(QMainWindow, Ui_UIView, QtStyleTools):
             'event_type': 'ES',
             'action_type': 'screenshot',
             'action': ['screenshot'],
-            'delay': 0
+            'delay': delay
         })
 
     def OnBtrecordButton(self):

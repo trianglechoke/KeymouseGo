@@ -133,12 +133,12 @@ class WindowsEvent(Event):
                 if thd is not None and hasattr(thd, 'screenshot_folder'):
                     if thd.screenshot_folder is None:
                         timestamp = datetime.datetime.now().strftime('%Y%m%d_%H%M%S')
-                        thd.screenshot_folder = os.path.join(os.getcwd(), 'screenshots', f'run_{timestamp}')
+                        thd.screenshot_folder = os.path.join(os.getcwd(), 'running_screenshots', f'run_{timestamp}')
                         os.makedirs(thd.screenshot_folder, exist_ok=True)
                     screenshot_folder = thd.screenshot_folder
                 else:
                     timestamp = datetime.datetime.now().strftime('%Y%m%d_%H%M%S')
-                    screenshot_folder = os.path.join(os.getcwd(), 'screenshots', f'run_{timestamp}')
+                    screenshot_folder = os.path.join(os.getcwd(), 'running_screenshots', f'run_{timestamp}')
                     os.makedirs(screenshot_folder, exist_ok=True)
                 filename = datetime.datetime.now().strftime('%Y%m%d_%H%M%S_%f') + '.png'
                 screenshot_path = os.path.join(screenshot_folder, filename)

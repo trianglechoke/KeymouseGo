@@ -205,6 +205,7 @@ class RunScriptCMDClass(QThread, RunScriptMeta):
         self.script_path = script_path
         self.run_times = run_times
         self.flag = flag
+        self.screenshot_folder = None
 
     def sleep(self, msecs: int):
         RunScriptMeta.sleep(self, msecs)
@@ -228,6 +229,7 @@ class RunScriptCMDClass(QThread, RunScriptMeta):
             j = 0
             while j < self.run_times or self.run_times == 0:
                 logger.info('===========%d==============' % j)
+                self.screenshot_folder = None
                 self.run_script_from_objects(head_object)
                 if self.flag.value:
                     logger.info('Stop Running thread')
